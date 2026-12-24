@@ -74,6 +74,7 @@ describe('exampleFrom', () => {
     expect(exampleFrom('STORY', ['Cả bài dính một khối. Hỏi?'])).toBe('');
     expect(exampleFrom('ADVICE', ai.example.slice(0, 7))).toBe('');
     expect(exampleFrom('STORY', ['Mở.', 'Diễn biến.', 'Thay đổi.', 'Rút ra.', 'Hỏi?', '#a #b'])).toBe('Mở.\nDiễn biến.\nThay đổi.\nRút ra.\nHỏi?\n#a #b');
+    expect(exampleFrom('STORY', ['Mở. 👉', 'Diễn biến.', 'Thay đổi.', 'Rút ra.', 'Hỏi?', '#a #b'])).toBe('');
     expect(exampleFrom('ADVICE', [ai.example.join('\n')])).toBe(ai.example.join('\n'));
   });
 });
@@ -83,6 +84,13 @@ describe('buildBriefPrompt', () => {
     expect(buildBriefPrompt('Lan', brief()).systemInstruction).toContain('example: để danh sách rỗng');
     expect(buildBriefPrompt('Lan', brief({ knowledge: 'K' })).systemInstruction).toContain('chỉ dùng điều có trong knowledge');
     expect(buildBriefPrompt('Lan', brief({ knowledge: 'K', sample: 'S' })).systemInstruction).toContain('example: để danh sách rỗng');
+  });
+
+  it.each(BRIEF_KINDS)('%s: the example request has the layout but not the no-knowledge rules', (kind) => {
+    const { systemInstruction } = buildBriefPrompt('Lan', brief({ kind, knowledge: 'K' }));
+    expect(systemInstruction).toContain('(5) Câu hỏi kết');
+    expect(systemInstruction).not.toMatch(/chưa có thông tin đó|không có điều nào liên quan|Không có kiến thức nào hợp/);
+    if (kind === 'STORY') expect(systemInstruction).not.toContain('👉');
   });
 
   it('passes the brief as JSON data', () => {

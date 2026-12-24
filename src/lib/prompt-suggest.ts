@@ -76,8 +76,9 @@ const LAYOUT_BODY: Record<BriefKind, string[]> = {
   ],
 };
 
-export function layoutOf(brief: Pick<PromptBrief, 'kind' | 'strict'>): string {
-  const lines = [
+/** The layout alone: what an example post follows */
+function layoutLines(brief: Pick<PromptBrief, 'kind'>): string[] {
+  return [
     'Bài gồm các phần sau, mỗi phần là một dòng riêng, luôn xuống dòng giữa hai phần. Các câu trong cùng một phần viết liền nhau:',
     ...LAYOUT_BODY[brief.kind],
     '(5) Câu hỏi kết: 1 câu, có dấu chấm hỏi, riêng cho chủ đề của bài, trả lời được bằng vài chữ.',
@@ -85,6 +86,14 @@ export function layoutOf(brief: Pick<PromptBrief, 'kind' | 'strict'>): string {
     'Không ghi số thứ tự hay tên phần. Câu mở đầu dưới 20 từ, không chào hỏi, không giới thiệu, không hù doạ.',
     brief.kind === 'STORY' ? 'Dùng tối đa 2 emoji.' : 'Ngoài 👉 dùng tối đa 1 emoji.',
   ];
+}
+
+/** Layout + what to do when the knowledge does not cover the idea. The second part stays out of the example request: it leaks into the example */
+export function layoutOf(brief: Pick<PromptBrief, 'kind' | 'strict'>): string {
+  const lines = layoutLines(brief);
+  if (brief.kind === 'STORY') {
+    lines.push('Không có kiến thức nào hợp với tình huống trong ý tưởng: chỉ kể tình huống và cảm xúc, không đưa ra câu mẫu, mẹo hay cách làm cụ thể, rồi mời người đọc hỏi thêm.');
+  }
   if (brief.kind === 'PRODUCT') {
     lines.push('Ý tưởng hỏi điều không có trong thông tin được cung cấp: đoạn mở nói thẳng là chưa có thông tin đó và mời người đọc nhắn tin hỏi, không trả lời lảng, không ước chừng.');
   }
@@ -137,7 +146,7 @@ function writingPromptFrom(brief: PromptBrief, ai: AiParts): string {
 export function exampleFrom(kind: BriefKind, parts: string[]): string {
   const lines = parts.flatMap((p) => p.split('\n')).map((l) => l.trim()).filter(Boolean);
   const arrows = lines.filter((l) => l.startsWith('👉')).length;
-  const fits = kind === 'STORY' ? lines.length === 6 && arrows === 0 : lines.length === 8 && arrows === 3;
+  const fits = kind === 'STORY' ? lines.length === 6 && !parts.join('').includes('👉') : lines.length === 8 && arrows === 3;
   return fits ? lines.join('\n').slice(0, 4000) : '';
 }
 
@@ -172,7 +181,7 @@ export function buildBriefPrompt(domainName: string, brief: PromptBrief): { syst
     '- image_guide: tiếng Anh, dưới 60 từ: chủ thể, bối cảnh, ánh sáng, phong cách hợp ngành; kết bằng no text, no logo.',
     '- hashtags: đúng 2 thẻ không dấu, viết liền: tên thương hiệu (nếu biết) và tên lĩnh vực.',
     wantsExample
-      ? `- example: một bài mẫu 150–200 từ, là danh sách ${brief.kind === 'STORY' ? 6 : 8} phần tử, mỗi phần tử là một dòng của bài (mỗi dòng 👉 là một phần tử riêng, phần tử cuối là 2 hashtag), gọi người đọc là "${brief.readerName}", tự xưng "${brief.selfName}", chỉ dùng điều có trong knowledge, không thêm nguyên nhân, hậu quả hay lời khen nào ngoài đó. Theo đúng bố cục:\n${layoutOf(brief)}`
+      ? `- example: một bài mẫu 150–200 từ, là danh sách ${brief.kind === 'STORY' ? 6 : 8} phần tử, mỗi phần tử là một dòng của bài (${brief.kind === 'STORY' ? '' : 'mỗi dòng 👉 là một phần tử riêng, '}phần tử cuối là 2 hashtag), gọi người đọc là "${brief.readerName}", tự xưng "${brief.selfName}", chỉ dùng điều có trong knowledge, không thêm nguyên nhân, hậu quả hay lời khen nào ngoài đó. Theo đúng bố cục:\n${layoutLines(brief).join('\n')}`
       : '- example: để danh sách rỗng.',
     '- questions: tối đa 5 câu hỏi ngắn về kiến thức chuyên môn còn thiếu mà Fanpage này hay cần khi viết bài. Chỉ hỏi, tuyệt đối không tự trả lời. Đã đủ thì để danh sách rỗng.',
     'Không tự thêm kiến thức chuyên môn, số liệu hay công dụng vào bất kỳ phần nào.',
