@@ -7,6 +7,7 @@ import { asyncHandler, createError } from '../middleware/error.middleware';
 import { DOMAIN_LIMIT, FORMAT_LIMIT } from '../lib/domains';
 import { cleanTag } from '../lib/compose-prompt';
 import { imageGuideOf, writingPromptOf } from '../lib/domain-prompt';
+import { briefSchema } from '../lib/prompt-suggest';
 
 /** A user's content domains and their formats (spec §5.4). Formats by id live in formats.routes. */
 const router = Router();
@@ -56,16 +57,31 @@ export const formatFields = {
 
 export const isUniqueViolation = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002';
 
-/** A domain as the screen shows it: the effective prompts (the old fields joined while never saved) */
-const view = <T extends Parameters<typeof writingPromptOf>[0] & Parameters<typeof imageGuideOf>[0]>(d: T) => ({
+/** A domain as the screen shows it: the effective prompts (the old fields joined while never saved), the backup only as its time */
+export const domainView = <T extends Parameters<typeof writingPromptOf>[0] & Parameters<typeof imageGuideOf>[0] & { promptBackup: Prisma.JsonValue }>({
+  promptBackup,
+  ...d
+}: T) => ({
   ...d,
   writingPrompt: writingPromptOf(d),
   imageGuide: imageGuideOf(d),
+  promptBackupAt: (promptBackup as { at?: string } | null)?.at ?? null,
 });
+
+/**
+ * The `updatedAt` the screen's form was filled from. A form older than the stored row is refused, else a tab left open
+ * would silently put the old prompt back.
+ */
+export const expectedUpdatedAt = z.string().datetime().optional();
+export function refuseStale(row: { updatedAt: Date }, expected?: string): void {
+  if (expected && row.updatedAt.getTime() !== new Date(expected).getTime()) {
+    throw createError(409, 'Nội dung này đã được sửa ở nơi khác sau khi bạn mở trang. Chép lại phần bạn vừa sửa rồi tải lại trang.', { code: 'STALE' });
+  }
+}
 
 const KEEP_ONE = 'Cần giữ ít nhất 1 lĩnh vực đang dùng.';
 
-async function ownedDomain(id: string, userId: string) {
+export async function ownedDomain(id: string, userId: string) {
   const domain = await prisma.contentDomain.findFirst({ where: { id, userId } });
   if (!domain) throw createError(404, 'Lĩnh vực không tồn tại.');
   return domain;
@@ -84,12 +100,12 @@ router.get(
         formats: {
           where: withArchived ? {} : { isArchived: false },
           orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-          include: { _count: { select: { posts: true } } },
+          include: { _count: { select: { posts: true, schedules: true } } },
         },
         _count: { select: { pages: true, posts: true, schedules: true } },
       },
     });
-    res.json({ success: true, data: domains.map(view) });
+    res.json({ success: true, data: domains.map(domainView) });
   })
 );
 
@@ -97,7 +113,7 @@ router.post(
   '/',
   asyncHandler(async (req: AuthRequest, res: Response) => {
     const userId = req.user!.id;
-    const { format, ...domain } = z.object({ ...domainFields, format: z.object(formatFields) }).parse(req.body);
+    const { format, ...domain } = z.object({ ...domainFields, promptBrief: briefSchema.optional(), format: z.object(formatFields) }).parse(req.body);
     if ((await prisma.contentDomain.count({ where: { userId } })) >= DOMAIN_LIMIT) {
       throw createError(409, `Tối đa ${DOMAIN_LIMIT} lĩnh vực (tính cả lĩnh vực đã lưu trữ). Hãy xoá bớt lĩnh vực không dùng.`);
     }
@@ -106,7 +122,7 @@ router.post(
         data: { ...domain, defaultHashtags: domain.defaultHashtags ?? [], userId, formats: { create: { ...format, isDefault: true } } },
         include: { formats: true },
       });
-      res.status(201).json({ success: true, data: view(created) });
+      res.status(201).json({ success: true, data: domainView(created) });
     } catch (e) {
       if (isUniqueViolation(e)) throw createError(409, 'Bạn đã có lĩnh vực trùng tên này.');
       throw e;
@@ -118,8 +134,12 @@ router.patch(
   '/:id',
   asyncHandler(async (req: AuthRequest, res: Response) => {
     const userId = req.user!.id;
-    const change = z.object({ ...domainFields, isArchived: z.boolean() }).partial().parse(req.body);
+    const { expectedUpdatedAt: expected, ...change } = z
+      .object({ ...domainFields, isArchived: z.boolean(), expectedUpdatedAt })
+      .partial()
+      .parse(req.body);
     const domain = await ownedDomain(req.params.id, userId);
+    refuseStale(domain, expected);
     const archiving = change.isArchived === true && !domain.isArchived;
     if (archiving && (await activeDomains(userId)) <= 1) throw createError(409, KEEP_ONE);
 
@@ -129,7 +149,7 @@ router.patch(
         if (archiving) await tx.facebookPage.updateMany({ where: { defaultDomainId: domain.id }, data: { defaultDomainId: null } });
         return tx.contentDomain.update({ where: { id: domain.id }, data: change, include: { formats: true } });
       });
-      res.json({ success: true, data: view(updated) });
+      res.json({ success: true, data: domainView(updated) });
     } catch (e) {
       if (isUniqueViolation(e)) throw createError(409, 'Bạn đã có lĩnh vực trùng tên này.');
       throw e;

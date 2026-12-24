@@ -42,7 +42,7 @@ export default function FormatDrawer({ domainId, format, onClose, onSaved }: Pro
     e.preventDefault();
     const body = { name, instructions, example: example.trim() || null, length, withImage, isDefault };
     void act(
-      () => (format ? domainsApi.updateFormat(format.id, body) : domainsApi.createFormat(domainId, body)),
+      () => (format ? domainsApi.updateFormat(format.id, { ...body, expectedUpdatedAt: format.updatedAt }) : domainsApi.createFormat(domainId, body)),
       format ? `Đã lưu định dạng "${name}".` : `Đã thêm định dạng "${name}".`
     );
   }

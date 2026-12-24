@@ -567,6 +567,10 @@ model ContentDomain {
   replyInstructions String?  @db.Text // how AI answers comments for this domain; empty = built-in default
   firstCommentTemplate String? @db.Text // text posted as the Page's first comment after each publish; empty = none
   replyHoldKeywords String?  @db.Text // comments with these words are never answered on their own; empty = built-in list
+  /// "AI gợi ý prompt": the member's answers, to suggest again later (src/lib/prompt-suggest.ts)
+  promptBrief     Json?
+  /// The prompt set replaced by the last suggestion, for "Hoàn tác" (src/services/prompt-suggest.service.ts); never sent to the client
+  promptBackup    Json?
   language        String   @default("vi")
   isArchived      Boolean  @default(false)
   sortOrder       Int      @default(0)

@@ -1444,3 +1444,18 @@ tbody tr:hover { background: var(--bg-secondary); }
 .domain-more > summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 13.5px; color: var(--text-secondary); }
 .domain-more[open] > summary { border-bottom: 1px solid var(--border-subtle); margin-bottom: 12px; }
 .domain-more > .domain-block:last-child { margin-bottom: 14px; }
+
+/* "AI gợi ý prompt" */
+.domain-form-head { flex-wrap: wrap; }
+.domain-suggest-actions { gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.suggest-dialog { max-width: 920px; }
+/* the body scrolls: its children keep their height instead of being squashed */
+.member-body > * { flex-shrink: 0; }
+.suggest-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.suggest-two > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.suggest-current > summary { cursor: pointer; font-size: 12.5px; color: var(--text-secondary); }
+.suggest-current .prompt-text { margin-top: 6px; }
+.suggest-note { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-secondary); font-size: 13px; }
+.suggest-note ul { margin: 6px 0 0; padding-left: 18px; }
+.suggest-try { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border-subtle); margin-top: 8px; padding-top: 12px; }
+@media (max-width: 640px) { .suggest-two { grid-template-columns: minmax(0, 1fr); } }
