@@ -13,7 +13,7 @@
 export const SEPARATOR = '━━━━━━━━━━━━━━';
 
 const SEPARATOR_LINE = /^[━─═=_-]{5,}$/;
-const LIST_ITEM = /^(•|\d+[.)]|[①-⑩]|[1-9]️⃣)\s*/u;
+const LIST_ITEM = /^(•|👉|✅|✔️?|🔹|🔸|➡️?|\d+[.)]|[①-⑩]|[1-9]️⃣)\s*/u;
 const MARKDOWN_BULLET = /^[-*+]\s+/;
 const MARKDOWN_HEADING = /^#{1,6}\s+/;
 const PROMPT_LABEL = /^(?:📋\s*)?\**prompt mẫu\**\s*:?\s*(.*)$/iu;

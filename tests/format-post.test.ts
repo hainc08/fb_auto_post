@@ -102,3 +102,20 @@ describe('composeMessage', () => {
     expect(composeMessage(null, ['AI'])).toBe('#AI');
   });
 });
+
+describe('emoji lists', () => {
+  it('keeps 👉 lines together, right under their intro line', () => {
+    const post = 'Lúa vàng từng chòm.\nBà con vạch gốc lúa xem:\n👉 Có rầy bám gốc: nghĩ tới rầy nâu.\n👉 Có vết vằn trên bẹ: nghĩ tới khô vằn.\nBà con thấy dấu hiệu nào?';
+    expect(formatPostText(post)).toBe(
+      'Lúa vàng từng chòm.\n\nBà con vạch gốc lúa xem:\n👉 Có rầy bám gốc: nghĩ tới rầy nâu.\n👉 Có vết vằn trên bẹ: nghĩ tới khô vằn.\n\nBà con thấy dấu hiệu nào?'
+    );
+  });
+
+  it.each(['✅', '✔️', '🔹', '🔸', '➡️'])('treats %s as a list marker', (mark) => {
+    expect(formatPostText(`${mark} Một\n${mark} Hai`)).toBe(`${mark} Một\n${mark} Hai`);
+  });
+
+  it('leaves an emoji inside or at the end of a sentence alone', () => {
+    expect(formatPostText('Chúc bà con được mùa ✅\nHẹn gặp lại.')).toBe('Chúc bà con được mùa ✅\n\nHẹn gặp lại.');
+  });
+});
