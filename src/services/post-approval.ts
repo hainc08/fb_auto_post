@@ -12,7 +12,7 @@ export async function approveSchedulePost(
   postId: string
 ): Promise<{ id: string; status: PostStatus; approvedAt: Date | null; scheduledAt: Date | null }> {
   const post = await prisma.post.findFirst({ where: { id: postId, userId }, include: { targets: true } });
-  if (!post) throw createError(404, 'Post not found');
+  if (!post) throw createError(404, 'Không tìm thấy bài viết.');
   if (!post.scheduleQueued || post.status !== 'READY') {
     throw createError(400, 'Chỉ duyệt được bài của lịch đăng đã viết xong và đang chờ duyệt.');
   }

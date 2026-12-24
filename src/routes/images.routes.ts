@@ -18,10 +18,10 @@ router.get(
       where: { id: req.params.postId, userId: req.user!.id },
       select: { imagePath: true },
     });
-    if (!post?.imagePath) throw createError(404, 'Image not found');
+    if (!post?.imagePath) throw createError(404, 'Không tìm thấy ảnh.');
 
     const image = await readImage(post.imagePath);
-    if (!image) throw createError(404, 'Image not found');
+    if (!image) throw createError(404, 'Không tìm thấy ảnh.');
 
     res.setHeader('Content-Type', image.mime);
     res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');

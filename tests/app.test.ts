@@ -1,6 +1,7 @@
 import { describe, it, expect, afterAll, beforeAll, vi } from 'vitest';
 import * as selfCheck from '../src/lib/reel/self-check';
 import { createApp } from '../src/app';
+import { cronStatus } from '../src/lib/cron-status';
 import { startTestServer, api } from './helpers/http';
 
 let server: Awaited<ReturnType<typeof startTestServer>>;
@@ -12,6 +13,12 @@ describe('createApp', () => {
     const res = await api(server.baseUrl, 'GET', '/api');
     expect(res.status).toBe(200);
     expect(res.json.name).toBe('Auto Post Facebook API');
+  });
+
+  it('answers an unknown API path in Vietnamese', async () => {
+    const res = await api(server.baseUrl, 'GET', '/api/khong-co');
+    expect(res.status).toBe(404);
+    expect(res.json.error).toBe('Không tìm thấy nội dung này.');
   });
 
   it('lets the Vite dev client (5173) send cookies', async () => {
@@ -42,6 +49,10 @@ describe('createApp', () => {
     try {
       expect((await api(server.baseUrl, 'GET', '/cron/tick')).status).toBe(401);
       expect((await api(server.baseUrl, 'GET', '/cron/tick?key=wrong')).status).toBe(401);
+      expect(cronStatus.lastTickAt).toBeNull();
+      // the right key counts as a call even though no worker runs here (503)
+      expect((await api(server.baseUrl, 'GET', '/cron/tick?key=cron-key-for-test')).status).toBe(503);
+      expect(cronStatus.lastTickAt).toBeInstanceOf(Date);
     } finally {
       delete process.env.CRON_SECRET;
     }

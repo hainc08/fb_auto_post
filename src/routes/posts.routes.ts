@@ -196,7 +196,7 @@ router.get(
       },
     });
 
-    if (!post) throw createError(404, 'Post not found');
+    if (!post) throw createError(404, 'Không tìm thấy bài viết.');
 
     res.json({ success: true, data: { ...post, reelsProblem: videoProblem(post.videoMeta), ...(await productsView(post.id)) } });
   })
@@ -231,7 +231,7 @@ router.post(
       if (monthlyCount >= planLimit.maxPostsPerMonth) {
         throw createError(
           403,
-          `Monthly post limit reached (${planLimit.maxPostsPerMonth} posts). Upgrade your plan.`
+          `Đã đạt giới hạn ${planLimit.maxPostsPerMonth} bài trong tháng. Liên hệ quản trị viên.`
         );
       }
     }
@@ -298,7 +298,7 @@ router.patch(
     const post = await prisma.post.findFirst({
       where: { id: req.params.id, userId: req.user!.id },
     });
-    if (!post) throw createError(404, 'Post not found');
+    if (!post) throw createError(404, 'Không tìm thấy bài viết.');
 
     if (post.status === 'PUBLISHED') {
       throw createError(400, 'Bài đã đăng lên Facebook, không thể sửa tại đây.');
@@ -367,7 +367,7 @@ router.post(
       where: { id: req.params.id, userId: req.user!.id },
       include: { template: true },
     });
-    if (!post) throw createError(404, 'Post not found');
+    if (!post) throw createError(404, 'Không tìm thấy bài viết.');
 
     const settings = await getSettings(req.user!.id);
     const { generated, aiPrompt, domainId, formatId } = await writePost(post, settings);
@@ -403,7 +403,7 @@ const upload = multer({
 
 export async function findImageEditablePost(req: AuthRequest) {
   const post = await prisma.post.findFirst({ where: { id: req.params.id, userId: req.user!.id } });
-  if (!post) throw createError(404, 'Post not found');
+  if (!post) throw createError(404, 'Không tìm thấy bài viết.');
   if (!IMAGE_EDITABLE.includes(post.status)) {
     throw createError(409, post.status === 'PUBLISHED' ? 'Bài đã đăng, không đổi ảnh được.' : 'Bài đang được xử lý, hãy thử lại sau.');
   }
@@ -588,8 +588,8 @@ router.post(
     // With `caption` (editor draft): rewrite the draft and return it without saving.
     // Without it: rewrite the stored caption and save (original behaviour).
     const source = draftCaption ?? post?.caption;
-    if (!post) throw createError(404, 'Post not found');
-    if (!source) throw createError(400, 'Post has no caption to improve');
+    if (!post) throw createError(404, 'Không tìm thấy bài viết.');
+    if (!source) throw createError(400, 'Bài chưa có nội dung để viết lại.');
 
     const settings = await getSettings(req.user!.id);
     const { domain, format } = await formatForPost(post);
@@ -638,9 +638,9 @@ router.post(
       where: { id: req.params.id, userId: req.user!.id },
     });
 
-    if (!post) throw createError(404, 'Post not found');
+    if (!post) throw createError(404, 'Không tìm thấy bài viết.');
     if (!post.caption && !post.templateId) {
-      throw createError(400, 'Post must have caption or template before publishing');
+      throw createError(400, 'Bài cần có nội dung trước khi đăng.');
     }
 
     if (pageIds) await syncTargets(post.id, await assertOwnPages(req.user!.id, pageIds));
@@ -698,7 +698,7 @@ router.post(
     if (problem) throw createError(400, problem);
 
     const post = await prisma.post.findFirst({ where: { id: req.params.id, userId: req.user!.id } });
-    if (!post) throw createError(404, 'Post not found');
+    if (!post) throw createError(404, 'Không tìm thấy bài viết.');
     if (!post.caption?.trim() && !post.imagePath && !post.videoPath) {
       throw createError(400, 'Bài chưa có nội dung để hẹn giờ đăng.');
     }
@@ -735,7 +735,7 @@ router.delete(
   '/:id/schedule',
   asyncHandler(async (req: AuthRequest, res: Response) => {
     const post = await prisma.post.findFirst({ where: { id: req.params.id, userId: req.user!.id } });
-    if (!post) throw createError(404, 'Post not found');
+    if (!post) throw createError(404, 'Không tìm thấy bài viết.');
     const status: PostStatus = post.caption?.trim() ? 'READY' : 'DRAFT';
     const { count } = await prisma.post.updateMany({
       where: { id: post.id, status: 'SCHEDULED', scheduleQueued: false },
@@ -774,9 +774,9 @@ router.delete(
       where: { id: req.params.id, userId: req.user!.id },
     });
 
-    if (!post) throw createError(404, 'Post not found');
+    if (!post) throw createError(404, 'Không tìm thấy bài viết.');
     if (post.status === 'PUBLISHING') {
-      throw createError(400, 'Cannot delete a post that is currently being published');
+      throw createError(400, 'Bài đang được đăng nên chưa xoá được.');
     }
 
     await prisma.post.delete({ where: { id: post.id } });

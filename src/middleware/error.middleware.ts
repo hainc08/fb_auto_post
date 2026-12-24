@@ -20,7 +20,7 @@ export const errorHandler = (
   if (err instanceof ZodError) {
     res.status(400).json({
       success: false,
-      error: 'Validation failed',
+      error: 'Dữ liệu gửi lên chưa hợp lệ.',
       details: err.errors.map((e) => ({
         field: e.path.join('.'),
         message: e.message,
@@ -60,7 +60,7 @@ export const errorHandler = (
 export const notFoundHandler = (_req: Request, res: Response): void => {
   res.status(404).json({
     success: false,
-    error: 'Resource not found',
+    error: 'Không tìm thấy nội dung này.',
   });
 };
 

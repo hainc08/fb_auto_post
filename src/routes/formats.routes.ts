@@ -83,7 +83,7 @@ router.post(
     let pageName: string | null = null;
     if (body.pageId) {
       const page = await prisma.facebookPage.findFirst({ where: { id: body.pageId, userId }, select: { pageName: true } });
-      if (!page) throw createError(404, 'Page not found');
+      if (!page) throw createError(404, 'Không tìm thấy Page.');
       pageName = page.pageName;
     }
 
