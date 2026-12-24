@@ -2,8 +2,9 @@ import { describe, it, expect, beforeAll, beforeEach, afterAll, vi } from 'vites
 import '../src/config'; // loads .env (DATABASE_URL)
 import prisma from '../src/utils/prisma';
 import { encrypt } from '../src/lib/crypto';
-import { getSettings } from '../src/lib/settings';
+import { saveSettings } from '../src/lib/settings';
 import { applySync, previewSync, SyncError } from '../src/lib/page-sync';
+import { cleanupTestUsers, createTestUser } from './helpers/users';
 
 /**
  * "Đồng bộ Page" on the real MariaDB, Graph API mocked.
@@ -43,13 +44,10 @@ function mockGraph() {
 
 describe.skipIf(!process.env.RUN_DB_TESTS)('Đồng bộ Page', { timeout: 30_000 }, () => {
   beforeAll(async () => {
-    const user = (await prisma.user.findFirst({
-      // Never another test file's temporary user: those are deleted while this file runs
-      where: { email: { not: { endsWith: '@autopost.test' } } },
-      orderBy: { createdAt: 'asc' },
-    })) ?? (await prisma.user.create({ data: { email: 'sync@test.local', name: 'Sync' } }));
+    const { user } = await createTestUser();
     userId = user.id;
-    appId = (await getSettings(userId)).fbAppId || '999';
+    appId = '999';
+    await saveSettings(userId, { fbAppId: appId, fbAppSecret: 'test-secret' });
     await prisma.facebookPage.deleteMany({ where: { pageId: { in: Object.values(P) } } });
     const make = (pageId: string, pageName: string, isActive: boolean) =>
       prisma.facebookPage.create({
@@ -65,6 +63,7 @@ describe.skipIf(!process.env.RUN_DB_TESTS)('Đồng bộ Page', { timeout: 30_00
 
   afterAll(async () => {
     await prisma.facebookPage.deleteMany({ where: { pageId: { in: Object.values(P) } } });
+    await cleanupTestUsers();
     vi.unstubAllGlobals();
     await prisma.$disconnect();
   });
