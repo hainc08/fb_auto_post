@@ -3,9 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { LogIn, Eye, EyeOff } from 'lucide-react';
 import { authApi, ApiError } from '../api';
 import { useAuth } from '../auth';
-
-/** Where to go after login: only same-app paths (no open redirect). */
-const safeNext = (next: string | null) => (next && next.startsWith('/') && !next.startsWith('//') ? next : '/');
+import { safeNext } from '../lib/safe-next';
 
 export default function LoginPage() {
   const { user, loading, setUser } = useAuth();
