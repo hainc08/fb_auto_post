@@ -10,7 +10,7 @@ import { cleanupTestUsers, createTestUser } from './helpers/users';
 let server: Awaited<ReturnType<typeof startTestServer>>;
 const brief = { about: 'Bán lan', audience: 'Người chơi lan', selfName: 'Vườn Lan', readerName: 'cả nhà', kind: 'ADVICE', knowledge: 'Tưới khi giá thể khô.' };
 const bundle = { writingPrompt: 'Prompt MỚI', imageGuide: 'new style', defaultHashtags: ['Moi'], instructions: 'Bố cục MỚI', example: 'Mẫu MỚI', brief };
-const parts = { role: 'Bạn viết bài cho Fanpage Vườn Lan.', reader: 'Người mới.', voice: ['Nói chậm.'], image_guide: 'orchids', hashtags: ['VuonLan', 'Lan'], example: 'Bài mẫu', questions: ['Hỏi gì?'] };
+const parts = { role: 'Bạn viết bài cho Fanpage Vườn Lan.', reader: 'Người mới.', voice: ['Nói chậm.'], image_guide: 'orchids', hashtags: ['VuonLan', 'Lan'], example: ['Mở.', 'Dẫn:', '👉 A', '👉 B', '👉 C', 'Khuyên.', 'Hỏi?', '#a #b'], questions: ['Hỏi gì?'] };
 
 describe.skipIf(!process.env.RUN_DB_TESTS)('AI prompt suggestion', { timeout: 90_000 }, () => {
   beforeAll(async () => {

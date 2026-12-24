@@ -12,7 +12,7 @@ const text = { type: Type.STRING };
 const texts = { type: Type.ARRAY, items: text };
 const PARTS_SCHEMA = {
   type: Type.OBJECT,
-  properties: { role: text, reader: text, voice: texts, image_guide: text, hashtags: texts, example: text, questions: texts },
+  properties: { role: text, reader: text, voice: texts, image_guide: text, hashtags: texts, example: texts, questions: texts },
   required: ['role', 'reader', 'voice', 'image_guide', 'hashtags', 'example', 'questions'],
   propertyOrdering: ['role', 'reader', 'voice', 'image_guide', 'hashtags', 'example', 'questions'],
 };

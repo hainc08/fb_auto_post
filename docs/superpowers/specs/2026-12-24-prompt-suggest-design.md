@@ -78,6 +78,7 @@ AI chỉ viết phần riêng của lĩnh vực. App ghép phần đó vào khun
 
 - **Bố cục chỉ nằm ở Định dạng.** Prompt viết bài còn được dùng khi trả lời bình luận, viết kịch bản Reel và gợi ý ý tưởng; để bố cục ở đó sẽ làm sai các phần này và xung đột với định dạng khác.
 - Không có bài dán và không có kiến thức: **không có bài mẫu**, vì AI sẽ phải bịa nội dung.
+- Bài mẫu do AI viết phải đúng bố cục từng dòng; sai thì bỏ, vì model bắt chước bài mẫu hơn là làm theo luật.
 - Bài mẫu do AI viết có nhãn "AI viết, hãy đọc lại".
 - Mục kiến thức mang tên "KIẾN THỨC ĐƯỢC PHÉP DÙNG". App không tự gọi là "đã duyệt".
 - Gợi ý lại dùng câu trả lời đã lưu, không lấy prompt cũ làm đầu vào.

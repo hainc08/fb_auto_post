@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { assembleBundle, briefSchema, buildBriefPrompt, layoutOf, BRIEF_KINDS, type AiParts } from '../src/lib/prompt-suggest';
+import { assembleBundle, briefSchema, buildBriefPrompt, exampleFrom, layoutOf, BRIEF_KINDS, type AiParts } from '../src/lib/prompt-suggest';
 
 const brief = (extra: Record<string, unknown> = {}) =>
   briefSchema.parse({ about: 'Tư vấn trồng lan', audience: 'Người chơi lan', selfName: 'Vườn Lan', readerName: 'cả nhà', kind: 'ADVICE', ...extra });
@@ -9,7 +9,7 @@ const ai: AiParts = {
   voice: ['- Nói chậm rãi.', 'Tả điều nhìn thấy.'],
   image_guide: 'Orchid garden, soft light, no text, no logo',
   hashtags: ['#VuonLan', 'ChoiLan', 'Thua'],
-  example: 'Bài AI viết.',
+  example: ['Mở.', 'Dẫn:', '👉 A', '👉 B', '👉 C', 'Khuyên.', 'Hỏi?', '#a #b'],
   questions: ['Tưới lan mấy ngày một lần?', ' ', 'Tưới lan mấy ngày một lần?'],
 };
 
@@ -39,7 +39,7 @@ describe('assembleBundle', () => {
 
   it('without knowledge or a sample there is no example, even when the AI wrote one', () => {
     expect(assembleBundle(brief(), ai)).toMatchObject({ example: '', exampleSource: null });
-    expect(assembleBundle(brief({ knowledge: 'K' }), ai)).toMatchObject({ example: 'Bài AI viết.', exampleSource: 'ai' });
+    expect(assembleBundle(brief({ knowledge: 'K' }), ai)).toMatchObject({ example: ai.example.join('\n'), exampleSource: 'ai' });
     expect(assembleBundle(brief({ knowledge: 'K', sample: 'Bài của tôi' }), ai)).toMatchObject({ example: 'Bài của tôi', exampleSource: 'member' });
   });
 
@@ -60,15 +60,24 @@ describe('assembleBundle', () => {
     const rule = 'Kiến thức chuyên môn: chỉ viết điều có trong ý tưởng';
     expect(assembleBundle(brief(), ai).writingPrompt).toContain(rule);
     expect(assembleBundle(brief({ strict: false }), ai).writingPrompt).not.toContain(rule);
-    expect(layoutOf({ kind: 'ADVICE', strict: false })).not.toContain('không đủ kiến thức');
+    expect(layoutOf({ kind: 'ADVICE', strict: false })).not.toContain('hỏi người có chuyên môn');
+  });
+});
+
+describe('exampleFrom', () => {
+  it('drops an example that does not follow the layout: posts would copy it', () => {
+    expect(exampleFrom('STORY', ['Cả bài dính một khối. Hỏi?'])).toBe('');
+    expect(exampleFrom('ADVICE', ai.example.slice(0, 7))).toBe('');
+    expect(exampleFrom('STORY', ['Mở.', 'Diễn biến.', 'Thay đổi.', 'Rút ra.', 'Hỏi?', '#a #b'])).toBe('Mở.\nDiễn biến.\nThay đổi.\nRút ra.\nHỏi?\n#a #b');
+    expect(exampleFrom('ADVICE', [ai.example.join('\n')])).toBe(ai.example.join('\n'));
   });
 });
 
 describe('buildBriefPrompt', () => {
   it('asks for an example only from given knowledge', () => {
-    expect(buildBriefPrompt('Lan', brief()).systemInstruction).toContain('example: để chuỗi rỗng');
+    expect(buildBriefPrompt('Lan', brief()).systemInstruction).toContain('example: để danh sách rỗng');
     expect(buildBriefPrompt('Lan', brief({ knowledge: 'K' })).systemInstruction).toContain('chỉ dùng điều có trong knowledge');
-    expect(buildBriefPrompt('Lan', brief({ knowledge: 'K', sample: 'S' })).systemInstruction).toContain('example: để chuỗi rỗng');
+    expect(buildBriefPrompt('Lan', brief({ knowledge: 'K', sample: 'S' })).systemInstruction).toContain('example: để danh sách rỗng');
   });
 
   it('passes the brief as JSON data', () => {

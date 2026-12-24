@@ -198,7 +198,7 @@ export default function PromptSuggest({ domain, initialName = '', onClose, onApp
               {current(`định dạng "${format?.name ?? ''}"`, format?.instructions)}
               <label className="form-label" htmlFor="ps-ex">Bài mẫu{bundle.exampleSource === 'ai' ? ' (AI viết, hãy đọc lại)' : ''}</label>
               <textarea id="ps-ex" className="form-textarea" rows={5} maxLength={4000} value={bundle.example} onChange={setP('example')} />
-              {!bundle.example && <p className="field-hint">Chưa có bài mẫu vì chưa có kiến thức hay bài bạn ưng để dựa vào.</p>}
+              {!bundle.example && <p className="field-hint">Chưa có bài mẫu. Bạn có thể dán một bài ưng ý vào đây để AI theo đúng cách trình bày.</p>}
               <label className="form-label" htmlFor="ps-img">Prompt tạo ảnh (tiếng Anh)</label>
               <textarea id="ps-img" className="form-textarea" rows={3} maxLength={2000} value={bundle.imageGuide} onChange={setP('imageGuide')} />
               {current('prompt tạo ảnh', domain?.imageGuide)}
