@@ -44,6 +44,7 @@ const ROUTE_CASES: Record<string, Case> = {
   'POST /api/auth/logout': { kind: 'public', why: 'chỉ xoá cookie' },
   'GET /api/auth/me': { kind: 'list', path: '/api/auth/me' },
   'POST /api/auth/api-keys': { kind: 'own-scope', path: '/api/auth/api-keys', body: { name: 'iso' }, why: 'gắn req.user.id' },
+  'GET /api/admin/system': { kind: 'admin-only' },
   'GET /api/admin/users': { kind: 'admin-only' },
   'POST /api/admin/users': { kind: 'admin-only' },
   'PATCH /api/admin/users/:id': { kind: 'admin-only' },

@@ -16,7 +16,7 @@ router.get(
       select: { id: true, videoPath: true, videoMime: true, videoKind: true },
     });
     const full = post?.videoPath ? resolveVideo(post.videoPath) : null;
-    if (!full) throw createError(404, 'Video not found');
+    if (!full) throw createError(404, 'Không tìm thấy video.');
     const mime = post!.videoMime ?? 'video/mp4';
     const fileName = `${post!.videoKind === 'REEL' ? 'reel' : 'video'}-${post!.id.slice(0, 8)}.${mime === 'video/quicktime' ? 'mov' : 'mp4'}`;
     res.sendFile(
@@ -30,7 +30,7 @@ router.get(
         },
       },
       (err) => {
-        if (err && !res.headersSent) next(createError(404, 'Video not found'));
+        if (err && !res.headersSent) next(createError(404, 'Không tìm thấy video.'));
       }
     );
   })

@@ -38,7 +38,8 @@ function mockFacebook() {
       const url = new URL(String(input));
       const [, , pageOrPost, edge] = url.pathname.split('/');
       if (init?.method === 'POST') {
-        publishCalls.push(pageOrPost);
+        // this worker may also take a publish job another test file queued in the shared database
+        if (pageOrPost.startsWith('TEST_MP_')) publishCalls.push(pageOrPost);
         if (pageOrPost === failPage) {
           return new Response(JSON.stringify({ error: { message: 'Session expired', code: 190, error_subcode: 463 } }), { status: 400 });
         }

@@ -32,6 +32,15 @@ describe.skipIf(!process.env.RUN_DB_TESTS)('admin: member management', { timeout
     expect((await api(server.baseUrl, 'GET', '/api/admin/users', { cookie })).status).toBe(403);
   });
 
+  it('tells admins, and only them, whether the cron job still calls the app', async () => {
+    const { cookie } = await createTestUser();
+    expect((await api(server.baseUrl, 'GET', '/api/admin/system', { cookie })).status).toBe(403);
+    const res = await api(server.baseUrl, 'GET', '/api/admin/system', { cookie: adminCookie });
+    expect(res.status).toBe(200);
+    // no worker runs in this process: nothing to warn about
+    expect(res.json.data).toEqual({ cronMissing: false, lastTickAt: null });
+  });
+
   it('creates a member with the password the admin chose; the member logs in right away', async () => {
     const email = testEmail('Lan.Nguyen').toUpperCase();
     const created = await api(server.baseUrl, 'POST', '/api/admin/users', {

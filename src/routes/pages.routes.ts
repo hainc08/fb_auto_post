@@ -119,7 +119,7 @@ router.post(
   '/:id/check',
   asyncHandler(async (req: AuthRequest, res: Response) => {
     const page = await prisma.facebookPage.findFirst({ where: { id: req.params.id, userId: req.user!.id } });
-    if (!page) throw createError(404, 'Page not found');
+    if (!page) throw createError(404, 'Không tìm thấy Page.');
     await checkPage(req.user!.id, page.id);
     const { pages } = await listPages(req.user!.id);
     res.json({ success: true, data: pages.find((p) => p.id === page.id) });
@@ -153,7 +153,7 @@ router.post(
     if (planLimit.maxPages !== -1 && existingCount + pages.length > planLimit.maxPages) {
       throw createError(
         403,
-        `Your ${req.user!.plan} plan allows max ${planLimit.maxPages} pages. Currently: ${existingCount}`
+        `Tài khoản chỉ kết nối được tối đa ${planLimit.maxPages} Page (đang có ${existingCount}).`
       );
     }
 
@@ -220,7 +220,7 @@ router.patch(
       })
       .parse(req.body);
     const page = await prisma.facebookPage.findFirst({ where: { id: req.params.id, userId }, select: { id: true, grantedScopes: true, autoReply: true, autoSend: true } });
-    if (!page) throw createError(404, 'Page not found');
+    if (!page) throw createError(404, 'Không tìm thấy Page.');
     if (body.defaultDomainId && !(await prisma.contentDomain.findFirst({ where: { id: body.defaultDomainId, userId, isArchived: false } }))) {
       throw createError(404, 'Lĩnh vực không tồn tại.');
     }
@@ -259,7 +259,7 @@ router.delete(
       where: { id: req.params.id, userId: req.user!.id },
     });
 
-    if (!page) throw createError(404, 'Page not found');
+    if (!page) throw createError(404, 'Không tìm thấy Page.');
 
     await prisma.facebookPage.update({
       where: { id: req.params.id },
@@ -281,7 +281,7 @@ router.post(
       where: { id: req.params.id, userId: req.user!.id },
     });
 
-    if (!page) throw createError(404, 'Page not found');
+    if (!page) throw createError(404, 'Không tìm thấy Page.');
 
     await prisma.facebookPage.update({
       where: { id: req.params.id },

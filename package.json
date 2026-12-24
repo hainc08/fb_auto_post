@@ -1,6 +1,6 @@
 {
   "name": "auto-post-facebook",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "SaaS Web Service - Auto Post to Facebook Pages with AI Content Generation",
   "main": "dist/server.js",
   "engines": {
@@ -24,16 +24,14 @@
   },
   "dependencies": {
     "@google/genai": "^2.24.0",
-    "@google/generative-ai": "^0.21.0",
     "@prisma/client": "^6.9.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.0",
     "jsonwebtoken": "^9.0.2",
-    "multer": "^2.4.0",
-    "nodemailer": "^6.9.15",
-    "uuid": "^10.0.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.1.0",
     "winston": "^3.15.0",
     "ws": "^8.22.0",
     "zod": "^3.23.8"
@@ -46,7 +44,6 @@
     "@types/multer": "^2.3.0",
     "@types/node": "^22.7.0",
     "@types/nodemailer": "^6.4.16",
-    "@types/uuid": "^10.0.0",
     "@types/ws": "^8.18.2",
     "prisma": "^6.9.0",
     "tsx": "^4.19.1",

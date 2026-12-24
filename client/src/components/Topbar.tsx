@@ -6,8 +6,11 @@ import { ChevronRight, Menu, Plus, Search } from 'lucide-react';
 const CRUMBS: Array<[RegExp, string[]]> = [
   [/^\/$/, ['Tổng quan', 'Bảng điều khiển']],
   [/^\/posts\/create/, ['Nội dung', 'Bài đăng', 'Tạo bài mới']],
+  [/^\/posts\/[^/]+\/reel/, ['Nội dung', 'Bài đăng', 'Tạo Reel']],
   [/^\/posts/, ['Nội dung', 'Bài đăng']],
   [/^\/schedules/, ['Nội dung', 'Lịch đăng']],
+  [/^\/products/, ['Nội dung', 'Sản phẩm affiliate']],
+  [/^\/comments/, ['Nội dung', 'Bình luận']],
   [/^\/domains/, ['Nội dung', 'Lĩnh vực']],
   [/^\/pages/, ['Hệ thống', 'Kênh Facebook']],
   [/^\/settings/, ['Hệ thống', 'Cài đặt']],

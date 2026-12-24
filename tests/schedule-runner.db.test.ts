@@ -4,7 +4,8 @@ import '../src/config';
 import prisma from '../src/utils/prisma';
 import { saveSettings } from '../src/lib/settings';
 import { createStarterDomains } from '../src/lib/domains';
-import { GeminiClient } from '../src/lib/clients/gemini';
+import { GeminiClient, GeminiError } from '../src/lib/clients/gemini';
+import { UnrecoverableJobError } from '../src/lib/job-queue';
 import { CloudflareClient } from '../src/lib/clients/cloudflare';
 import { removeImage } from '../src/lib/image-store';
 import { reslot, runPrepareJob, runScheduleTick } from '../src/services/schedule-runner';
@@ -103,6 +104,15 @@ describe.skipIf(!process.env.RUN_DB_TESTS)('schedule runner', { timeout: 60_000 
       const saved = await prisma.post.findUniqueOrThrow({ where: { id: post.id } });
       expect(saved).toMatchObject({ status: 'READY', caption: 'Bài về tưới lúa', imagePrompt: 'rice field' });
       expect(saved.imagePath).not.toBeNull();
+    });
+
+    it('an invalid Gemini key fails the post at once', async () => {
+      const post = await draftPost();
+      const ask = vi.spyOn(GeminiClient.prototype, 'generateJson').mockRejectedValue(new GeminiError('Gemini API key không hợp lệ.', 400));
+      await expect(runPrepareJob(fakeJob(post.id))).rejects.toBeInstanceOf(UnrecoverableJobError);
+      expect(ask).toHaveBeenCalledTimes(1);
+      const saved = await prisma.post.findUniqueOrThrow({ where: { id: post.id } });
+      expect(saved).toMatchObject({ status: 'FAILED', errorMessage: 'AI chưa viết được bài: Gemini API key không hợp lệ.' });
     });
 
     it('never overwrites a post the user already wrote', async () => {

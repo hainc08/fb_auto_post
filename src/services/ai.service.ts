@@ -94,7 +94,7 @@ export async function generateWithFormat(input: {
     };
   } catch (error) {
     logger.error('Failed to generate post from format:', { error: (error as Error).message });
-    throw new Error(`AI content generation failed: ${(error as Error).message}`);
+    throw error;
   }
 }
 
@@ -169,7 +169,7 @@ Trả về dưới dạng JSON CHÍNH XÁC theo format sau (không thêm markdow
     return { ...parsed, caption: formatPostText(parsed.caption) };
   } catch (error) {
     logger.error('Failed to generate content with Gemini:', { error: (error as Error).message });
-    throw new Error(`AI content generation failed: ${(error as Error).message}`);
+    throw error;
   }
 }
 

@@ -35,7 +35,7 @@ async function draftCounts(targetIds: string[]): Promise<Map<string, number>> {
 /** The caller's Page, or 404 */
 async function ownPage(userId: string, pageId: string) {
   const page = await prisma.facebookPage.findFirst({ where: { id: pageId, userId }, select: { id: true, tokenStatus: true } });
-  if (!page) throw createError(404, 'Page not found');
+  if (!page) throw createError(404, 'Không tìm thấy Page.');
   return page;
 }
 

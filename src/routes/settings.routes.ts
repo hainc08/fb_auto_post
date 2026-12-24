@@ -123,7 +123,7 @@ router.post(
   asyncHandler(async (req: AuthRequest, res: Response) => {
     const pageId = typeof req.body?.pageId === 'string' ? req.body.pageId : undefined;
     if (pageId && !(await prisma.facebookPage.findFirst({ where: { id: pageId, userId: req.user!.id }, select: { id: true } }))) {
-      throw createError(404, 'Page not found');
+      throw createError(404, 'Không tìm thấy Page.');
     }
     const settings = await getSettings(req.user!.id);
     const secrets = [settings.geminiApiKey, settings.cfApiToken, settings.fbAppSecret];
@@ -157,7 +157,7 @@ router.post(
         }
 
         default:
-          throw createError(404, 'Unknown settings group');
+          throw createError(404, 'Không có nhóm cài đặt này.');
       }
     } catch (error) {
       if ((error as { statusCode?: number }).statusCode) throw error;
@@ -182,7 +182,7 @@ async function testFacebook(
   }
 
   if (pageDbId && !(await prisma.facebookPage.findFirst({ where: { id: pageDbId, userId } }))) {
-    throw createError(404, 'Page not found');
+    throw createError(404, 'Không tìm thấy Page.');
   }
 
   // 2. Every connected Page token (stored, so the Pages screen shows the same result)

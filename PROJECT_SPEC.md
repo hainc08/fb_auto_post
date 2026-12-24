@@ -1,7 +1,7 @@
 # 🚀 Auto Post Facebook - Project Specification & Context
 
 ## 1. Tổng quan dự án (Project Overview)
-**Auto Post Facebook** là một dịch vụ web SaaS giúp tự động hóa quy trình sáng tạo nội dung và đăng bài lên các Fanpage Facebook. Dự án chuyển đổi pipeline tự động hoá từ n8n thành một web app độc lập, tích hợp LLM (Google Gemini) để tạo caption và Cloudflare Workers AI để tạo hình ảnh.
+**Auto Post Facebook** là một ứng dụng web nhỏ, nhiều người dùng, giúp tự động hóa quy trình sáng tạo nội dung và đăng bài lên các Fanpage Facebook. Dự án chuyển đổi pipeline tự động hoá từ n8n thành một web app độc lập, tích hợp LLM (Google Gemini) để tạo caption và Cloudflare Workers AI để tạo hình ảnh.
 
 **Ràng buộc & Ưu tiên cốt lõi:**
 - Ứng dụng tập trung vào 2 module cốt lõi: **(A) Tạo bài đăng** và **(B) Cấu hình** hệ thống (Token, API keys, AI models). 
@@ -14,7 +14,7 @@ Cấu trúc hiện tại của dự án:
 - **Frontend**: Vite + React, TypeScript, Vanilla CSS (Giao diện hiện đại, tối giản).
 - **Backend**: Node.js, Express, TypeScript (có thể chuyển dịch sang Next.js App Router nếu cần thiết trong tương lai, nhưng hiện tại giữ nguyên kiến trúc chia tách).
 - **Database**: MariaDB 11 (docker `autopost_mariadb`, port 3310) giao tiếp qua Prisma ORM (provider `mysql`). Các trường mảng/object như `hashtags` lưu dạng cột `Json`.
-- **Job Queue**: BullMQ + Redis (Xử lý các tác vụ ngầm như sinh ảnh, gọi Facebook Graph API).
+- **Job Queue**: bảng `jobs` trong MariaDB, worker chạy cùng tiến trình với web (không dùng Redis).
 - **AI Integration**:
   - *Văn bản*: `@google/genai` (Google Gemini API).
   - *Hình ảnh*: API Cloudflare Workers AI (VD: `@cf/black-forest-labs/flux-1-schnell`).
@@ -51,6 +51,13 @@ Cấu trúc hiện tại của dự án:
   - Cloudflare: Gọi endpoint verify token.
   - Facebook: Gọi `/debug_token` để kiểm tra tính hợp lệ và scopes.
 - Công cụ **Đổi token dài hạn**: Tiện ích đổi Short-lived token thành Long-lived token và chọn Page tự động.
+
+### Khác spec gốc
+| Spec gốc | Hiện tại |
+|---|---|
+| Timeline `PostStep`, "Chạy lại từ bước lỗi" | App ghi `PostLog` và có nút "Đăng lại" từng Page; bảng `post_steps` còn trong schema nhưng không dùng |
+| Ô `tone`, `language`, `extraNotes` | Thay bằng Lĩnh vực + Định dạng |
+| Trang `/posts/[id]` | Thay bằng khung chi tiết trong trang Bài đăng |
 
 ## 5. Xử lý Lỗi & Retry
 - **Timeouts**: Gemini (60s), Cloudflare (90s), Facebook (60s).

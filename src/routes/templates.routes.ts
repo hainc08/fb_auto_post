@@ -77,7 +77,7 @@ router.get(
       include: { _count: { select: { posts: true } } },
     });
 
-    if (!template) throw createError(404, 'Template not found');
+    if (!template) throw createError(404, 'Không tìm thấy mẫu nội dung.');
 
     res.json({ success: true, data: template });
   })
@@ -112,7 +112,7 @@ router.put(
       where: { id: req.params.id, userId: req.user!.id },
     });
 
-    if (!template) throw createError(404, 'Template not found');
+    if (!template) throw createError(404, 'Không tìm thấy mẫu nội dung.');
 
     const updated = await prisma.contentTemplate.update({
       where: { id: req.params.id },
@@ -132,7 +132,7 @@ router.delete(
       where: { id: req.params.id, userId: req.user!.id },
     });
 
-    if (!template) throw createError(404, 'Template not found');
+    if (!template) throw createError(404, 'Không tìm thấy mẫu nội dung.');
 
     await prisma.contentTemplate.update({
       where: { id: req.params.id },

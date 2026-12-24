@@ -1,7 +1,7 @@
-# 🚀 Auto Post Facebook - SaaS Web Service
+# 🚀 Auto Post Facebook
 
 Hệ thống **đăng bài tự động lên Facebook Page** với AI Content & Image Generation.
-Được thiết kế dưới dạng **SaaS multi-tenant** có thể bán cho nhiều doanh nghiệp.
+Ứng dụng nhỏ, nhiều thành viên, mỗi người có key, Page và bài viết riêng.
 
 ## 🏗️ Architecture
 
@@ -31,7 +31,7 @@ Hệ thống **đăng bài tự động lên Facebook Page** với AI Content & 
 ## ⚡ Quick Start
 
 ### Prerequisites
-- Node.js 18+
+- Node.js ≥ 22.12
 - Docker & Docker Compose
 - Facebook App (App ID & Secret)
 - Google Gemini API Key
