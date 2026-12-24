@@ -203,7 +203,7 @@ Ba test ở file này lấy "user đầu tiên" và cần Facebook App ID có s�
   - Tạo một bài, hẹn giờ sau 5 phút lên Page thử, đóng tab: bài lên đúng giờ, lệch không quá 1–2 phút.
   - Telegram: bấm "Gửi thử" trong Cài đặt.
   - Sau 24 giờ: runtime log không còn dòng `no request in 300 seconds`.
-- [ ] **Step 7: Quay lại nếu hỏng:** `git checkout --detach a46d425`, `npm run deploy:branch -- --push`, `git checkout main`. Bản này không đổi schema nên không cần khôi phục database.
+- [ ] **Step 7: Quay lại nếu hỏng:** `git checkout --detach c6df3c9`, `npm run deploy:branch -- --push`, `git checkout main`. Bản này không đổi schema nên không cần khôi phục database.
 
 ---
 

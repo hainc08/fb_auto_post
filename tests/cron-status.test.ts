@@ -9,7 +9,8 @@ describe('cronMissing at 10:00', () => {
     ['09:58', null, false], // just woke up: give the cron time to call
     ['09:56', null, true],
     ['09:00', '09:56', false],
-    ['09:00', '09:54', true],
+    ['09:00', '09:54', false], // a 5-minute cron that is a little late
+    ['09:00', '09:48', true],
   ])('started %s, last tick %s → %s', (started, tick, expected) => {
     expect(cronMissing(at('10:00')!, at(started), at(tick))).toBe(expected);
   });

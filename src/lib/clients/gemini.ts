@@ -21,7 +21,9 @@ export class GeminiError extends Error {
     readonly status?: number,
     readonly rawMessage?: string,
     /** Gemini answered, but refused this content or returned something unusable: asking again with the same content will not help */
-    readonly contentRejected = false
+    readonly contentRejected = false,
+    /** The same request fails the same way every time: a bad key, an unknown model, refused content */
+    private readonly permanent = contentRejected || [400, 401, 403, 404].includes(status ?? 0)
   ) {
     super(message);
     this.name = 'GeminiError';
@@ -31,9 +33,8 @@ export class GeminiError extends Error {
     return this.status ? `HTTP ${this.status}` : undefined;
   }
 
-  /** A bad key, an unknown model or refused content fails the same way every time */
   get retryable(): boolean {
-    return !this.contentRejected && ![400, 401, 403, 404].includes(this.status ?? 0);
+    return !this.permanent;
   }
 }
 
@@ -41,7 +42,7 @@ export class GeminiClient {
   readonly ai: GoogleGenAI;
 
   constructor(private readonly config: GeminiConfig) {
-    if (!config.apiKey) throw new GeminiError('Chưa cấu hình Gemini API key.');
+    if (!config.apiKey) throw new GeminiError('Chưa cấu hình Gemini API key.', undefined, undefined, false, true);
     this.ai = new GoogleGenAI({
       apiKey: config.apiKey,
       httpOptions: {
@@ -133,7 +134,8 @@ export class GeminiClient {
             : 'Gemini trả về dữ liệu không đúng định dạng JSON yêu cầu.',
           undefined,
           `finishReason=${candidate?.finishReason ?? 'unknown'}, length=${text.length}`,
-          true
+          true,
+          false // a job may try again later: the next reply can be complete
         );
       }
     }
