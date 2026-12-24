@@ -29,6 +29,7 @@ const DEPLOY_PATHS = [
   'prisma/hostinger-schema.sql',
   'src',
   'assets',
+  'scripts/fix-prisma-engines.mjs',
   'client/.gitignore',
   'client/.env.example',
   'client/index.html',

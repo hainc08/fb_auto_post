@@ -204,6 +204,7 @@ Không đổi: Cron Job `/cron/tick`, `/health`, UptimeRobot, đồng bộ Page,
 |---|---|
 | Build lỗi `styleText` / `Vite requires Node.js` | Chọn Node **22.x** trong cấu hình app |
 | Build lỗi `P1001 Can't reach database` | Sai host/port trong `DATABASE_URL`; thử host hiển thị trong trang Databases thay cho `localhost` |
+| Build lỗi `schema-engine … EACCES` | Bản lưu tạm của Prisma trên host (`~/.cache/prisma`) mất quyền chạy. Bước `db:deploy` tự cấp lại quyền (`scripts/fix-prisma-engines.mjs`); nếu vẫn lỗi, xoá thư mục đó rồi build lại |
 | Build lỗi `db push ... data loss` | Schema đổi làm mất dữ liệu. Backup DB (phpMyAdmin → Export), rồi chạy qua SSH trong thư mục app: `npx prisma db push --accept-data-loss` — **chỉ khi chắc chắn** |
 | Bài đứng mãi ở "Chờ đăng"/"Đang đăng…" | App đang ngủ hoặc sập nên worker không chạy: kiểm tra log app, UptimeRobot (mục 4). Job bị ngắt giữa chừng sẽ tự chạy lại sau 10 phút |
 | Tải video báo "Máy chủ từ chối file quá lớn" | Proxy của Hostinger giới hạn dung lượng tải lên; dùng video nhỏ hơn hoặc nén lại |

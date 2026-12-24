@@ -12,7 +12,7 @@
     "build:backend": "tsc",
     "build:client": "npm --prefix client ci --include=dev --no-audit --no-fund && npm --prefix client run build",
     "build:prod": "npm install --include=dev --no-audit --no-fund && prisma generate && npm run build:backend && npm run build:client",
-    "db:deploy": "prisma db push --skip-generate",
+    "db:deploy": "node scripts/fix-prisma-engines.mjs && prisma db push --skip-generate",
     "deploy:branch": "node scripts/sync-deploy-branch.mjs",
     "start": "node dist/server.js",
     "db:generate": "prisma generate",
