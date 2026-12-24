@@ -242,7 +242,34 @@ export interface ContentFormat {
   legacyPrompt: boolean;
   isArchived: boolean;
   sortOrder: number;
-  _count?: { posts: number };
+  updatedAt: string;
+  _count?: { posts: number; schedules: number };
+}
+
+/** The member's answers in "AI gợi ý prompt" (src/lib/prompt-suggest.ts on the server) */
+export interface PromptBrief {
+  about: string;
+  audience: string;
+  selfName: string;
+  readerName: string;
+  kind: 'ADVICE' | 'STORY' | 'PRODUCT';
+  strict: boolean;
+  avoid: string;
+  knowledge: string;
+  sample: string;
+}
+
+export interface PromptBundle {
+  writingPrompt: string;
+  imageGuide: string;
+  defaultHashtags: string[];
+  instructions: string;
+  example: string;
+}
+
+export interface PromptSuggestion extends PromptBundle {
+  exampleSource: 'member' | 'ai' | null;
+  questions: string[];
 }
 
 export interface ContentDomain {
@@ -263,6 +290,10 @@ export interface ContentDomain {
   firstCommentTemplate: string | null;
   /** Comments with these words are never answered on their own (comma or line separated); empty = built-in list */
   replyHoldKeywords: string | null;
+  promptBrief: PromptBrief | null;
+  /** When the last AI suggestion was applied: there is a prompt set to go back to */
+  promptBackupAt: string | null;
+  updatedAt: string;
   isArchived: boolean;
   sortOrder: number;
   formats: ContentFormat[];
@@ -284,6 +315,8 @@ export interface DomainInput {
   firstCommentTemplate?: string | null;
   replyHoldKeywords?: string | null;
   isArchived?: boolean;
+  /** `updatedAt` the form was filled from: the server refuses (409 STALE) when the domain changed since */
+  expectedUpdatedAt?: string;
 }
 
 export interface FormatInput {
@@ -294,6 +327,7 @@ export interface FormatInput {
   withImage?: boolean;
   isDefault?: boolean;
   isArchived?: boolean;
+  expectedUpdatedAt?: string;
 }
 
 export interface FormatPreview {
@@ -370,7 +404,7 @@ export const productsApi = {
 
 export const domainsApi = {
   list: (archived = false) => apiFetch<ContentDomain[]>(`/domains${archived ? '?archived=1' : ''}`),
-  create: (body: DomainInput & { name: string; format: FormatInput & { name: string; instructions: string } }) =>
+  create: (body: DomainInput & { name: string; promptBrief?: PromptBrief; format: FormatInput & { name: string; instructions: string } }) =>
     apiFetch<ContentDomain>('/domains', { method: 'POST', body: JSON.stringify(body) }),
   update: (id: string, body: DomainInput) => apiFetch<ContentDomain>(`/domains/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   remove: (id: string) => apiFetch(`/domains/${id}`, { method: 'DELETE' }),
@@ -381,6 +415,16 @@ export const domainsApi = {
   /** `generate: true` costs one Gemini call of the user's key */
   preview: (formatId: string, body: { idea: string; pageId?: string; generate?: boolean }) =>
     apiFetch<FormatPreview>(`/formats/${formatId}/preview`, { method: 'POST', body: JSON.stringify(body) }),
+  /** "AI gợi ý prompt": 1 Gemini call, saves nothing */
+  suggestPrompt: (body: { name: string; brief: PromptBrief }) =>
+    apiFetch<PromptSuggestion>('/domains/prompt-suggestion', { method: 'POST', body: JSON.stringify(body) }),
+  /** Try a prompt set that is not saved: 1 Gemini call */
+  tryPrompt: (body: PromptBundle & { name: string; idea: string }) =>
+    apiFetch<{ post: string; hashtags: string[] }>('/domains/prompt-trial', { method: 'POST', body: JSON.stringify(body) }),
+  applyPrompt: (id: string, body: PromptBundle & { brief: PromptBrief; expectedUpdatedAt: string }) =>
+    apiFetch<{ domain: ContentDomain; writtenPosts: number }>(`/domains/${id}/prompt-apply`, { method: 'POST', body: JSON.stringify(body) }),
+  restorePrompt: (id: string) =>
+    apiFetch<{ domain: ContentDomain; formatRestored: boolean }>(`/domains/${id}/prompt-restore`, { method: 'POST' }),
 };
 
 // ─── Templates API ──────────────────────────────
