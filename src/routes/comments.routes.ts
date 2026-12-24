@@ -34,7 +34,7 @@ const commentSelect = {
 
 async function ownPost(req: AuthRequest) {
   const post = await prisma.post.findFirst({ where: { id: req.params.id, userId: req.user!.id }, select: { id: true } });
-  if (!post) throw createError(404, 'Post not found');
+  if (!post) throw createError(404, 'Không tìm thấy bài viết.');
   return post;
 }
 

@@ -41,7 +41,7 @@ const draftView = (postId: string, draft: ReelDraft) => ({ voice: draft.voice, s
 
 async function ownPost(req: AuthRequest) {
   const post = await prisma.post.findFirst({ where: { id: req.params.id, userId: req.user!.id } });
-  if (!post) throw createError(404, 'Post not found');
+  if (!post) throw createError(404, 'Không tìm thấy bài viết.');
   return post;
 }
 
@@ -227,7 +227,7 @@ router.get(
     const post = await ownPost(req);
     const scene = readDraft(post).scenes.find((s) => s.id === req.params.sceneId);
     const picture = scene?.image ? await readSceneImage(post.id, scene.image) : null;
-    if (!picture) throw createError(404, 'Image not found');
+    if (!picture) throw createError(404, 'Không tìm thấy ảnh.');
     res.setHeader('Content-Type', picture.mime);
     res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
     res.setHeader('X-Content-Type-Options', 'nosniff');

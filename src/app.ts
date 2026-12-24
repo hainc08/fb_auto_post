@@ -7,6 +7,8 @@ import { logger } from './utils/logger';
 import { asyncHandler, createError, errorHandler, notFoundHandler } from './middleware/error.middleware';
 import { csrfGuard } from './middleware/auth.middleware';
 import { safeEqual } from './lib/crypto';
+import { cronStatus } from './lib/cron-status';
+import { APP_VERSION } from './lib/version';
 import * as reelCheck from './lib/reel/self-check';
 import authRoutes from './routes/auth.routes';
 import adminRoutes from './routes/admin.routes';
@@ -76,7 +78,7 @@ export function createApp() {
       res.json({
         status: 'ok',
         timestamp: new Date().toISOString(),
-        version: '1.0.0',
+        version: APP_VERSION,
         env: config.env,
         // Is the background worker alive? A growing dueJobs count means it is not.
         worker: workerStatus,
@@ -100,6 +102,7 @@ export function createApp() {
     '/cron/tick',
     asyncHandler(async (req, res) => {
       assertCronKey(req);
+      cronStatus.lastTickAt = new Date();
 
       const worker = getWorker();
       if (!worker) throw createError(503, 'Worker not running');
@@ -130,7 +133,7 @@ export function createApp() {
   for (const [mount, router] of API_ROUTERS) app.use(mount, router);
 
   app.get('/api', (_req, res) => {
-    res.json({ name: 'Auto Post Facebook API', version: '1.0.0', routes: API_ROUTERS.map(([mount]) => mount) });
+    res.json({ name: 'Auto Post Facebook API', version: APP_VERSION, routes: API_ROUTERS.map(([mount]) => mount) });
   });
 
   // Web client (production build): same origin as the API, one Node app on the host.

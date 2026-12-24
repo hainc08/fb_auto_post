@@ -70,7 +70,7 @@ async function apiFetch<T = any>(
   if (!response.ok) {
     const code: string | undefined = data.code;
     if (code === 'UNAUTHENTICATED') window.dispatchEvent(new CustomEvent(AUTH_EVENT, { detail: { code } }));
-    // Zod errors: show the first field message instead of "Validation failed"
+    // Zod errors: show the first field message instead of the general message
     const detail: string | undefined = Array.isArray(data.details) ? data.details[0]?.message : undefined;
     throw new ApiError(detail ?? data.error ?? 'Request failed', response.status, code);
   }
@@ -117,6 +117,7 @@ export interface MemberInput {
 type MemberRow = Omit<AdminUserRow, 'pages' | 'posts30d'>;
 
 export const adminApi = {
+  system: () => apiFetch<{ cronMissing: boolean; lastTickAt: string | null }>('/admin/system'),
   listUsers: () => apiFetch<AdminUserRow[]>('/admin/users'),
   createUser: (input: MemberInput & { password: string }) =>
     apiFetch<MemberRow>('/admin/users', { method: 'POST', body: JSON.stringify(input) }),

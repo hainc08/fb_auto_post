@@ -7,7 +7,7 @@ import { blockMessage, blockReason } from './page-health';
 export async function assertOwnTemplate(userId: string, templateId: string | null | undefined): Promise<void> {
   if (!templateId) return;
   const template = await prisma.contentTemplate.findFirst({ where: { id: templateId, userId }, select: { id: true } });
-  if (!template) throw createError(404, 'Template not found');
+  if (!template) throw createError(404, 'Không tìm thấy mẫu nội dung.');
 }
 
 /**
