@@ -8,6 +8,8 @@ import { accountChangeBlock } from '../lib/admin-guards';
 import { removeImage } from '../lib/image-store';
 import { removeVideo } from '../lib/video-store';
 import { createStarterDomains } from '../lib/domains';
+import { workerStatus } from '../lib/job-queue';
+import { cronMissing, cronStatus } from '../lib/cron-status';
 import { logger } from '../utils/logger';
 
 /** Member management. Admins never read other users' content here — only counts. */
@@ -21,6 +23,18 @@ const roleField = z.enum(['ADMIN', 'USER']);
 
 const otherActiveAdmins = (targetId: string) =>
   prisma.user.count({ where: { role: 'ADMIN', isActive: true, NOT: { id: targetId } } });
+
+/** Health of the host, for the admin's dashboard */
+router.get(
+  '/system',
+  asyncHandler(async (_req: AuthRequest, res: Response) => {
+    const { lastTickAt } = cronStatus;
+    res.json({
+      success: true,
+      data: { cronMissing: cronMissing(new Date(), workerStatus.startedAt, lastTickAt), lastTickAt: lastTickAt?.toISOString() ?? null },
+    });
+  })
+);
 
 router.get(
   '/users',

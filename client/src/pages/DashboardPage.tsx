@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, FileText, KeyRound, CheckCircle2, XCircle, ListChecks } from 'lucide-react';
-import { analyticsApi, settingsApi, pagesApi, type PublicSettings } from '../api';
+import { adminApi, analyticsApi, settingsApi, pagesApi, type PublicSettings } from '../api';
 import { useAuth } from '../auth';
 import { DOMAINS_SEEN_KEY } from './DomainsPage';
 import { StatusBadge, PostThumb, formatWhen, postTitle } from '../components/PostBits';
@@ -43,8 +43,11 @@ function greeting(): string {
   return h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
 }
 
-function buildTodos(stats: OverviewStats, settings: PublicSettings | null): Todo[] {
+function buildTodos(stats: OverviewStats, settings: PublicSettings | null, cronMissing: boolean): Todo[] {
   const todos: Todo[] = [];
+  if (cronMissing) {
+    todos.push({ tone: 'bad', title: 'Cron Job không gọi app', detail: 'Bài hẹn giờ và lịch có thể trễ. Kiểm tra Cron Jobs trong hPanel (DEPLOY_HOSTINGER mục 4).' });
+  }
   if (stats.readyPosts > 0) {
     todos.push({ tone: 'info', title: `${stats.readyPosts} bài đang chờ bạn duyệt`, detail: 'Xem lại nội dung rồi đăng lên Page.', to: '/posts?status=READY', action: 'Duyệt' });
   }
@@ -85,7 +88,18 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [idea, setIdea] = useState('');
   const [postableCount, setPostableCount] = useState(0);
+  const [cronMissing, setCronMissing] = useState(false);
   const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
+
+  // Asked again every minute: opening this page may be what woke the app, and the server waits 3 minutes before it warns
+  useEffect(() => {
+    if (!isAdmin) return;
+    const check = () => adminApi.system().then((r) => setCronMissing(r.data.cronMissing)).catch(() => {});
+    check();
+    const timer = setInterval(check, 60_000);
+    return () => clearInterval(timer);
+  }, [isAdmin]);
 
   useEffect(() => {
     Promise.all([
@@ -184,7 +198,7 @@ export default function DashboardPage() {
           {stats && (
             <section className="card stack" style={{ gap: 14 }} aria-labelledby="todo-title">
               <h2 id="todo-title" className="card-title">Cần xử lý</h2>
-              {buildTodos(stats, settings).map((t) => {
+              {buildTodos(stats, settings, cronMissing).map((t) => {
                 const Icon = TODO_ICON[t.tone];
                 return (
                   <div key={t.title} className="todo-item">
