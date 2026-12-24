@@ -49,6 +49,11 @@ describe('assembleBundle', () => {
     expect(b.questions).toEqual(['Tưới lan mấy ngày một lần?']);
   });
 
+  it('a product post says so when the asked fact was not given', () => {
+    expect(layoutOf({ kind: 'PRODUCT', strict: false })).toContain('chưa có thông tin đó');
+    expect(layoutOf({ kind: 'STORY', strict: true })).not.toContain('chưa có thông tin đó');
+  });
+
   it('stays within the writing prompt limit with the longest brief', () => {
     const long = brief({ knowledge: 'k'.repeat(5000), avoid: 'a'.repeat(1000) });
     const b = assembleBundle(long, { ...ai, role: 'r'.repeat(9000), reader: 'd'.repeat(9000), voice: Array(20).fill('v'.repeat(900)) });

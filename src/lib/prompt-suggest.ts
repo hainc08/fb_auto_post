@@ -59,7 +59,7 @@ const LAYOUT_BODY: Record<BriefKind, string[]> = {
   ADVICE: [
     '(1) Đoạn mở: 2 câu, nêu đúng điều người đọc đang thắc mắc. Ý tưởng là câu hỏi thì trả lời thẳng ngay ở đây.',
     '(2) Câu dẫn: 1 câu, kết thúc bằng dấu hai chấm.',
-    '(3) Ba dòng, mỗi dòng bắt đầu bằng 👉 và là 1–2 câu. Mỗi dòng nêu một điều khác nhau, có đủ hai vế: xem gì hoặc làm gì, và điều đó cho biết gì.',
+    '(3) Ba dòng, mỗi dòng bắt đầu bằng 👉 và là 1–2 câu. Mỗi dòng nêu một điều khác nhau, có đủ hai vế: xem gì hoặc làm gì, và ý nghĩa của việc đó, viết tự nhiên như lời nói.',
     '(4) Đoạn khuyên: 1–2 câu, nói việc nên làm tiếp, không lặp lại ý đã nêu.',
   ],
   STORY: [
@@ -85,6 +85,9 @@ export function layoutOf(brief: Pick<PromptBrief, 'kind' | 'strict'>): string {
     'Không ghi số thứ tự hay tên phần. Câu mở đầu dưới 20 từ, không chào hỏi, không giới thiệu, không hù doạ.',
     brief.kind === 'STORY' ? 'Dùng tối đa 2 emoji.' : 'Ngoài 👉 dùng tối đa 1 emoji.',
   ];
+  if (brief.kind === 'PRODUCT') {
+    lines.push('Ý tưởng hỏi điều không có trong thông tin được cung cấp: đoạn mở nói thẳng là chưa có thông tin đó và mời người đọc nhắn tin hỏi, không trả lời lảng, không ước chừng.');
+  }
   if (brief.strict && brief.kind === 'ADVICE') {
     lines.push(`Chỉ khi mục ${KNOWLEDGE} không có điều nào liên quan tới ý tưởng: ba dòng 👉 là ba điều người đọc nên ghi lại để hỏi người có chuyên môn, không đoán nguyên nhân.`);
   }
@@ -99,7 +102,7 @@ function writingPromptFrom(brief: PromptBrief, ai: AiParts): string {
   const truth = [
     `- Không bịa số liệu, lời khách hàng, tên người, địa điểm. ${brief.kind === 'STORY' ? 'Ý tưởng không có chuyện thật thì kể như một tình huống chung của người đọc, không kể như việc người viết đã trải qua.' : ''}`.trim(),
     '- Không hứa kết quả chắc chắn.',
-    ...(brief.knowledge ? [`- Dùng mục ${KNOWLEDGE} đúng nghĩa và đúng hoàn cảnh đã ghi, không dùng sang việc khác.`] : []),
+    ...(brief.knowledge ? [`- Dùng mục ${KNOWLEDGE} đúng nghĩa và đúng hoàn cảnh đã ghi. Điều nào không liên quan tới ý tưởng thì không nhắc tới.`] : []),
     ...(brief.strict
       ? [
           `- Kiến thức chuyên môn: chỉ viết điều có trong ý tưởng hoặc trong mục ${KNOWLEDGE}. Không có thì bỏ hẳn, không viết cho đủ.`,
@@ -169,7 +172,7 @@ export function buildBriefPrompt(domainName: string, brief: PromptBrief): { syst
     '- image_guide: tiếng Anh, dưới 60 từ: chủ thể, bối cảnh, ánh sáng, phong cách hợp ngành; kết bằng no text, no logo.',
     '- hashtags: đúng 2 thẻ không dấu, viết liền: tên thương hiệu (nếu biết) và tên lĩnh vực.',
     wantsExample
-      ? `- example: một bài mẫu 150–200 từ, là danh sách ${brief.kind === 'STORY' ? 6 : 8} phần tử, mỗi phần tử là một dòng của bài (mỗi dòng 👉 là một phần tử riêng, phần tử cuối là 2 hashtag), gọi người đọc là "${brief.readerName}", tự xưng "${brief.selfName}", chỉ dùng điều có trong knowledge. Theo đúng bố cục:\n${layoutOf(brief)}`
+      ? `- example: một bài mẫu 150–200 từ, là danh sách ${brief.kind === 'STORY' ? 6 : 8} phần tử, mỗi phần tử là một dòng của bài (mỗi dòng 👉 là một phần tử riêng, phần tử cuối là 2 hashtag), gọi người đọc là "${brief.readerName}", tự xưng "${brief.selfName}", chỉ dùng điều có trong knowledge, không thêm nguyên nhân, hậu quả hay lời khen nào ngoài đó. Theo đúng bố cục:\n${layoutOf(brief)}`
       : '- example: để danh sách rỗng.',
     '- questions: tối đa 5 câu hỏi ngắn về kiến thức chuyên môn còn thiếu mà Fanpage này hay cần khi viết bài. Chỉ hỏi, tuyệt đối không tự trả lời. Đã đủ thì để danh sách rỗng.',
     'Không tự thêm kiến thức chuyên môn, số liệu hay công dụng vào bất kỳ phần nào.',
