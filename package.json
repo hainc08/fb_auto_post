@@ -1,6 +1,6 @@
 {
   "name": "auto-post-facebook",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "SaaS Web Service - Auto Post to Facebook Pages with AI Content Generation",
   "main": "dist/server.js",
   "engines": {

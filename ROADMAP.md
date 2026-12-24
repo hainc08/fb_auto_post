@@ -26,7 +26,7 @@
 - Dọn secret khỏi `.env.example` / `seed_page.ts` (đọc từ env)
 - Tiêu chí xong: `tsc` sạch cả 2 phía, server lên, `/health` OK, CRUD settings/templates/posts chạy
 
-## Phase 1 — Pipeline tạo & đăng bài đúng, tin cậy 🔄
+## Phase 1 — Pipeline tạo & đăng bài đúng, tin cậy ✅
 > Thực hiện theo spec `claude-code-prompt-fb-autopost.md`, chi tiết ở `PLAN.md` (GĐ1–GĐ5). Các mục dưới đây được spec bao phủ.
 
 - Lưu ảnh (AI preview hoặc upload) vào `uploads/`, serve static, gán `imageUrl` ⇒ worker đăng **đúng ảnh đã duyệt**
@@ -40,7 +40,7 @@
 - ✅ (2026-09-25) Đăng 1 bài lên nhiều Page (`post_targets`), trạng thái + link từng Page, giãn cách mặc định 2 phút, đăng lại từng Page lỗi
 - ✅ (2026-09-30) Tải video từ máy lên (MP4/MOV ≤ 100 MB), đăng dạng bài video hoặc Reels (kiểm tra điều kiện Reels trước khi đăng) — plan docs/superpowers/plans/2026-09-30-video-upload.md
 
-## Phase 1b — Quản lý Page theo App ID 🔄 (plan chốt 2026-09-25)
+## Phase 1b — Quản lý Page theo App ID ✅ (2026-09-25)
 
 **Vấn đề:** `facebook_pages` không biết token do app nào cấp. Đổi App ID xong, Page không được tick khi "Đổi token dài hạn" vẫn hiện trong ô chọn và vẫn đăng qua app cũ (Development ⇒ người khác không thấy bài). Nút Kết nối Page dùng `VITE_FB_APP_ID` gắn cứng lúc build.
 
@@ -58,7 +58,7 @@
 - ✅ Test: mock Graph (app khác / thiếu quyền / hết hạn) — `tests/page-health.test.ts`; test DB luồng đồng bộ — `tests/page-sync.db.test.ts`.
 
 ## Phase 1c — Facebook Story (ảnh + video giọng đọc, phụ đề karaoke) ⬜ plan đã lưu (2026-09-25)
-Nguồn: `prompt_creator_video.md`. Review + plan chi tiết: `docs/STORY_VIDEO_PLAN.md`. Đã chốt: AI viết kịch bản ngắn · xem trước rồi mới đăng · TTS Azure F0 miễn phí (500k ký tự/tháng). Bắt buộc làm **GĐ0 PoC FFmpeg trên Hostinger** trước.
+Nguồn: `prompt_creator_video.md`. Review + plan chi tiết: `docs/STORY_VIDEO_PLAN.md`. Đã chốt: AI viết kịch bản ngắn · xem trước rồi mới đăng · TTS Azure F0 miễn phí (500k ký tự/tháng). FFmpeg trên Hostinger, giọng đọc và phụ đề đã có nhờ tính năng Reel; còn thiếu API đăng Story, dữ liệu, job và giao diện.
 
 ## Phase 1d — Nhiều người dùng & Lĩnh vực nội dung 🔄 (spec 2026-09-28)
 Spec: `docs/superpowers/specs/2026-09-28-multi-user-domains-design.md`. Branch `feature/multi-user-domains`.
@@ -89,7 +89,7 @@ Spec: `docs/superpowers/specs/2026-09-28-multi-user-domains-design.md`. Branch `
 - ✅ (2026-11-03) Bot Telegram theo từng thành viên (Cài đặt → Telegram): mỗi sáng gửi danh sách bài của lịch đang chờ duyệt, mỗi bài một tin có ảnh, nội dung rút gọn và nút Duyệt / Xem đủ / Mở web; duyệt ngay trong Telegram, /danhsach để nhận lại danh sách — plan docs/superpowers/plans/2026-11-03-telegram-approvals.md
 - ✅ (2026-11-24) Lĩnh vực gọn lại: chỉ còn Prompt viết bài (tối đa 10.000 ký tự), Prompt tạo ảnh (2.000) và Định dạng bài; hashtag, Reel, trả lời bình luận, bình luận đầu nằm trong "Cài đặt khác"; lĩnh vực cũ được điền sẵn từ các ô cũ và viết y như trước đến khi lưu — plan docs/superpowers/plans/2026-11-24-domain-prompts.md
 - ✅ (2026-11-24) Viết lại bằng AI khi sửa bài: ô tự gõ yêu cầu, nút "Viết lại theo lĩnh vực" (theo Prompt viết bài + định dạng), các nút nhanh viết đúng giọng lĩnh vực, nút Hoàn tác; AI giữ thông tin thật, không thêm link / số điện thoại / hashtag
-- 🔄 (2026-12-24) AI gợi ý prompt cho lĩnh vực: trả lời vài câu → AI soạn bộ prompt, viết thử, áp dụng, hoàn tác một bước; chặn tab cũ lưu đè prompt mới. Còn lại: nghiệm thu 15 bài với Gemini thật (spec mục 7) — plan docs/superpowers/plans/2026-12-24-prompt-suggest.md
+- ✅ (2026-12-24) AI gợi ý prompt cho lĩnh vực: trả lời vài câu → AI soạn bộ prompt, viết thử, áp dụng, hoàn tác một bước; chặn tab cũ lưu đè prompt mới. Đã nghiệm thu với Gemini thật; kiểu "Kể chuyện" chưa đạt nên đang ẩn — plan docs/superpowers/plans/2026-12-24-prompt-suggest.md
 
 ## Phase 3 — "Bộ não marketing" ⬜
 - **Brand Profile theo Page**: giọng văn, chân dung khách hàng, USP, từ cấm, CTA mặc định, emoji level
@@ -107,5 +107,7 @@ Spec: `docs/superpowers/specs/2026-09-28-multi-user-domains-design.md`. Branch `
 ## Phase 5 — Đa nhà cung cấp AI ⬜
 - Text: Gemini / OpenAI / Claude; Ảnh: Cloudflare / DALL-E — chọn trong Settings
 
-## Phase 6 — Production ⬜
-- Mã hoá Page token, kết nối Page qua FB Login (OAuth), auth (khi được yêu cầu), deploy Hostinger
+## Phase 6 — Production ✅
+- ✅ Mã hoá Page token, kết nối Page qua đăng nhập Facebook, tài khoản và phân quyền, deploy Hostinger
+- ✅ (2026-12-24) Bản 1.0.1: lỗi AI vĩnh viễn (sai key, sai model) không thử lại; Bảng điều khiển báo admin khi Cron Job ngừng gọi app; vá thư viện; thông báo API tiếng Việt; bộ test chạy được trên database trống — plan docs/superpowers/plans/2026-12-24-release-update.md
+- ⬜ Nâng Zod 4 (cảnh báo bảo mật còn lại của thư viện chạy trên server)

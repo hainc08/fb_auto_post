@@ -137,6 +137,8 @@ Worker đăng bài chạy **chung tiến trình** với web. Nếu Hostinger cho
 
 **4.2 Theo dõi**
 - `https://ten-mien/health` có mục `worker.lastPollAt` (lần quét gần nhất) và `dueJobs` (job tới hạn chưa chạy). `dueJobs` tăng dần ⇒ worker không chạy.
+- Kiểm tra cron: đóng mọi tab của app, chờ 10 phút rồi mở `/health`. Cron chạy đúng khi `worker.startedAt` cũ hơn 9 phút và `dueJobs` bằng 0.
+- Cron ngừng gọi quá 5 phút thì Bảng điều khiển của admin hiện mục **Cron Job không gọi app**.
 - UptimeRobot (miễn phí) → HTTP(s) → `https://ten-mien/health` mỗi **5 phút**: báo khi app sập.
 
 **4.3 Tự kiểm tra token hằng ngày**
@@ -167,6 +169,8 @@ npm run deploy:branch -- --push     # dựng lại branch deploy từ commit hi�
 - **Không sửa trực tiếp trên branch `deploy`**: lần chạy script sau sẽ ghi đè.
 - Thêm file/thư mục mới cần cho build (vd thư mục mới ngoài `src/`)? Thêm vào `DEPLOY_PATHS` trong `scripts/sync-deploy-branch.mjs`.
 - Ảnh (STORAGE_DIR) và MariaDB không bị ảnh hưởng.
+- **Máy mới** chưa có nhánh `deploy`: chạy `git fetch origin deploy:deploy` trước. Thiếu bước này, script tạo nhánh không có lịch sử và push bị từ chối.
+- **Quay lại bản cũ**: `git checkout --detach <commit cũ trên main>`, `npm run deploy:branch -- --push`, rồi `git checkout main`. Cột mới trong database được giữ nguyên, bản cũ bỏ qua chúng.
 
 ---
 
