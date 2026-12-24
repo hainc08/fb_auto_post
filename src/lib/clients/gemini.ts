@@ -30,6 +30,11 @@ export class GeminiError extends Error {
   get errorCode(): string | undefined {
     return this.status ? `HTTP ${this.status}` : undefined;
   }
+
+  /** A bad key, an unknown model or refused content fails the same way every time */
+  get retryable(): boolean {
+    return !this.contentRejected && ![400, 401, 403, 404].includes(this.status ?? 0);
+  }
 }
 
 export class GeminiClient {
