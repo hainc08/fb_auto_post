@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { Plus, Star, Archive, ArchiveRestore, Trash2, ImageIcon, Type, X } from 'lucide-react';
+import { Plus, Star, Archive, ArchiveRestore, Trash2, ImageIcon, Type, X, Sparkles, Undo2 } from 'lucide-react';
 import { domainsApi, ApiError, LENGTH_LABEL, type ContentDomain, type ContentFormat } from '../api';
 import { useToast } from '../components/Toast';
 import FormatDrawer from '../components/FormatDrawer';
 import PromptPreview from '../components/PromptPreview';
+import PromptSuggest from '../components/PromptSuggest';
 import { cleanTagInput } from '../components/PostBits';
 
 export const DOMAINS_SEEN_KEY = 'autopost.domainsSeen';
@@ -49,6 +50,9 @@ export default function DomainsPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<{ format?: ContentFormat } | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
+  /** The stored domain the form was filled from: tells unsaved edits, and lets the server refuse a form that is out of date */
+  const [base, setBase] = useState<{ updatedAt?: string; draft: Draft }>({ draft: EMPTY });
 
   async function load(keep?: string) {
     try {
@@ -73,10 +77,14 @@ export default function DomainsPage() {
   }, []);
 
   const selected = domains.find((d) => d.id === selectedId) ?? null;
-  useEffect(() => {
-    setDraft(selected ? toDraft(selected) : EMPTY);
+  function fillForm(d: ContentDomain | null) {
+    const next = d ? toDraft(d) : EMPTY;
+    setDraft(next);
+    setBase({ updatedAt: d?.updatedAt, draft: next });
     setTagDraft('');
-  }, [selectedId, selected?.id]);
+  }
+  useEffect(() => fillForm(selected), [selectedId, selected?.id]);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(base.draft);
 
   const active = useMemo(() => domains.filter((d) => !d.isArchived), [domains]);
   const archived = useMemo(() => domains.filter((d) => d.isArchived), [domains]);
@@ -133,7 +141,33 @@ export default function DomainsPage() {
       }
       return;
     }
-    if (selected) await run('save', () => domainsApi.update(selected.id, body), 'Đã lưu lĩnh vực.', selected.id);
+    if (selected) {
+      await run(
+        'save',
+        async () => fillForm((await domainsApi.update(selected.id, { ...body, expectedUpdatedAt: base.updatedAt })).data),
+        'Đã lưu lĩnh vực.',
+        selected.id
+      );
+    }
+  }
+
+  function openSuggest() {
+    if (dirty && selected) return toast.info('Bạn đang có thay đổi chưa lưu. Hãy lưu lĩnh vực, hoặc tải lại trang để bỏ thay đổi, rồi mở gợi ý.');
+    setSuggesting(true);
+  }
+
+  async function undoSuggestion(d: ContentDomain) {
+    if (!confirm('Quay về bộ prompt trước khi áp dụng gợi ý? Các sửa đổi prompt, hashtag và định dạng đó làm từ lúc áp dụng tới giờ sẽ mất.')) return;
+    await run(
+      'undo',
+      async () => {
+        const res = (await domainsApi.restorePrompt(d.id)).data;
+        fillForm(res.domain);
+        if (!res.formatRestored) toast.info('Định dạng đã bị thay trước đây không còn, nên chỉ khôi phục được prompt và hashtag.');
+      },
+      'Đã quay về bộ prompt trước.',
+      d.id
+    );
   }
 
   if (loading) {
@@ -198,6 +232,16 @@ export default function DomainsPage() {
               <div className="row domain-form-head">
                 <h2 className="card-title">{selectedId === 'new' ? 'Lĩnh vực mới' : draft.name || 'Lĩnh vực'}</h2>
                 {selected?.isArchived && <span className="badge badge-draft">Đã lưu trữ</span>}
+                <div className="row domain-suggest-actions">
+                  {selected?.promptBackupAt && (
+                    <button type="button" className="btn btn-secondary btn-sm" disabled={!!busy} onClick={() => undoSuggestion(selected)}>
+                      <Undo2 size={14} aria-hidden="true" /> Hoàn tác về bộ trước ({new Date(selected.promptBackupAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })})
+                    </button>
+                  )}
+                  <button type="button" className="btn btn-secondary btn-sm" disabled={!!busy} onClick={openSuggest}>
+                    <Sparkles size={14} aria-hidden="true" /> AI gợi ý prompt
+                  </button>
+                </div>
               </div>
 
               <fieldset className="domain-block">
@@ -348,7 +392,10 @@ export default function DomainsPage() {
                       onClick={() =>
                         run(
                           'archive',
-                          () => domainsApi.update(selected.id, { isArchived: !selected.isArchived }),
+                          async () => {
+                            const { updatedAt } = (await domainsApi.update(selected.id, { isArchived: !selected.isArchived, expectedUpdatedAt: base.updatedAt })).data;
+                            setBase((b) => ({ ...b, updatedAt }));
+                          },
                           selected.isArchived ? 'Đã dùng lại lĩnh vực.' : 'Đã lưu trữ — các Page dùng lĩnh vực này làm mặc định được bỏ chọn.',
                           selected.id
                         )
@@ -439,6 +486,20 @@ export default function DomainsPage() {
           </div>
         )}
       </div>
+
+      {suggesting && (
+        <PromptSuggest
+          domain={selected ?? undefined}
+          initialName={draft.name}
+          onClose={() => setSuggesting(false)}
+          onApplied={async (d, message) => {
+            setSuggesting(false);
+            toast.success(message);
+            if (selected) fillForm(d);
+            await load(d.id);
+          }}
+        />
+      )}
 
       {drawer && selected && (
         <FormatDrawer

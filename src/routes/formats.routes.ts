@@ -6,7 +6,7 @@ import { asyncHandler, createError } from '../middleware/error.middleware';
 import { composePrompt } from '../lib/compose-prompt';
 import { getSettings } from '../lib/settings';
 import { generateWithFormat } from '../services/ai.service';
-import { formatFields, isUniqueViolation } from './domains.routes';
+import { expectedUpdatedAt, formatFields, isUniqueViolation, refuseStale } from './domains.routes';
 
 /** A single post format, found through its domain's owner (spec §5.4). */
 const router = Router();
@@ -23,8 +23,12 @@ const DEFAULT_NEEDED = 'Mỗi lĩnh vực cần 1 định dạng mặc định �
 router.patch(
   '/:id',
   asyncHandler(async (req: AuthRequest, res: Response) => {
-    const change = z.object({ ...formatFields, isDefault: z.boolean(), isArchived: z.boolean() }).partial().parse(req.body);
+    const { expectedUpdatedAt: expected, ...change } = z
+      .object({ ...formatFields, isDefault: z.boolean(), isArchived: z.boolean(), expectedUpdatedAt })
+      .partial()
+      .parse(req.body);
     const format = await ownedFormat(req.params.id, req.user!.id);
+    refuseStale(format, expected);
     const willBeDefault = change.isDefault ?? format.isDefault;
     const willBeArchived = change.isArchived ?? format.isArchived;
     if (format.isDefault && change.isDefault === false) throw createError(409, DEFAULT_NEEDED);

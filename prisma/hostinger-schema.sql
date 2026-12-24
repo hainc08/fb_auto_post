@@ -335,6 +335,8 @@ CREATE TABLE `content_domains` (
     `replyInstructions` TEXT NULL,
     `firstCommentTemplate` TEXT NULL,
     `replyHoldKeywords` TEXT NULL,
+    `promptBrief` JSON NULL,
+    `promptBackup` JSON NULL,
     `language` VARCHAR(191) NOT NULL DEFAULT 'vi',
     `isArchived` BOOLEAN NOT NULL DEFAULT false,
     `sortOrder` INTEGER NOT NULL DEFAULT 0,

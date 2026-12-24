@@ -13,6 +13,7 @@ import adminRoutes from './routes/admin.routes';
 import pagesRoutes from './routes/pages.routes';
 import templatesRoutes from './routes/templates.routes';
 import domainsRoutes from './routes/domains.routes';
+import domainPromptsRoutes from './routes/domain-prompts.routes';
 import productsRoutes from './routes/products.routes';
 import telegramRoutes from './routes/telegram.routes';
 import telegramWebhookRoutes from './routes/telegram-webhook.routes';
@@ -37,6 +38,7 @@ export const API_ROUTERS: ReadonlyArray<readonly [string, Router]> = [
   ['/api/pages', pagesRoutes],
   ['/api/templates', templatesRoutes],
   ['/api/domains', domainsRoutes],
+  ['/api/domains', domainPromptsRoutes],
   ['/api/products', productsRoutes],
   ['/api/telegram', telegramRoutes],
   ['/api/formats', formatsRoutes],
