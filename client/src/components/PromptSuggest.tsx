@@ -14,9 +14,9 @@ interface Props {
 }
 
 const EMPTY: PromptBrief = { about: '', audience: '', selfName: '', readerName: '', kind: 'ADVICE', strict: true, avoid: '', knowledge: '', sample: '' };
+/** 'STORY' is hidden: it failed the real-Gemini acceptance (spec §7); the server still supports it */
 const KINDS: { value: PromptBrief['kind']; label: string }[] = [
   { value: 'ADVICE', label: 'Tư vấn – hướng dẫn' },
-  { value: 'STORY', label: 'Kể chuyện' },
   { value: 'PRODUCT', label: 'Giới thiệu sản phẩm' },
 ];
 const TITLES = ['Trả lời vài câu', 'Xem và viết thử', 'Áp dụng'];

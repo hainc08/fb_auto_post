@@ -130,7 +130,7 @@ Khung luật được viết riêng cho app; không chép nội dung skill promp
 
 - **Unit:** ghép đủ phần; kiến thức và điều cấm giữ nguyên văn; bố cục không lọt vào prompt viết bài; không có dữ liệu thì không có bài mẫu.
 - **DB:** áp dụng rồi hoàn tác trả lại đúng từng giá trị; định dạng `legacyPrompt` dùng prompt mới sau khi áp dụng; lịch vẫn trỏ đúng định dạng; gợi ý và viết thử không ghi gì; thêm 4 route vào `tests/isolation.db.test.ts`.
-- **Gemini thật, trước khi phát hành:** 3 lĩnh vực, mỗi kiểu bài một lĩnh vực, mỗi lĩnh vực 5 ý tưởng, trong đó 1 ý nằm ngoài kiến thức đã nhập. Đạt khi ít nhất 14/15 bài đúng bố cục và xưng hô, và không bài nào nêu sai kiến thức đã nhập. Bài ngoài kiến thức được đọc riêng và ghi lại kết quả. Hiện mới có bố cục Tư vấn được thử.
+- **Gemini thật, trước khi phát hành:** 3 lĩnh vực, mỗi kiểu bài một lĩnh vực, mỗi lĩnh vực 5 ý tưởng, trong đó 1 ý nằm ngoài kiến thức đã nhập. Đạt khi ít nhất 14/15 bài đúng bố cục và xưng hô, và không bài nào nêu sai kiến thức đã nhập. Bài ngoài kiến thức được đọc riêng và ghi lại kết quả. Kết quả 2026-12-24 (`gemini-3.5-flash-lite`): Tư vấn và Giới thiệu sản phẩm đúng bố cục 10/10 ở vòng 2; **Kể chuyện không đạt qua 3 vòng nên tạm ẩn trên màn hình**, code vẫn giữ để thử lại với model mạnh hơn.
 
 ## 8. Giới hạn
 
